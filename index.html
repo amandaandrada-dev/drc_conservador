@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agenda · Ambulatório de Nefrologia DRC Conservador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #F4F7F6; min-height: 100vh; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel" data-type="module">
+const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+// Compatibility shim: emulate the Claude artifact storage API using localStorage
+window.storage = {
+  async get(key) {
+    const v = localStorage.getItem("agenda_nefro_drc_" + key);
+    if (v === null) return null;
+    return { key, value: v };
+  },
+  async set(key, value) {
+    localStorage.setItem("agenda_nefro_drc_" + key, value);
+    return { key, value };
+  },
+  async delete(key) {
+    localStorage.removeItem("agenda_nefro_drc_" + key);
+    return { key, deleted: true };
+  },
+};
+
+/* ================= DATA (embedded from CSV export) ================= */
+const DEFAULT_RAW_DAYS = [{"marcados":21,"livres":1,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":22,"data":"2026-07-23"},{"marcados":10,"livres":0,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":18,"data":"2026-07-30"},{"marcados":17,"livres":1,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":18,"data":"2026-08-06"},{"marcados":14,"livres":3,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":17,"data":"2026-08-13"},{"marcados":15,"livres":4,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":19,"data":"2026-08-20"},{"marcados":15,"livres":2,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":17,"data":"2026-08-27"},{"marcados":13,"livres":4,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":17,"data":"2026-09-03"},{"marcados":11,"livres":5,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-09-10"},{"marcados":7,"livres":10,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":17,"data":"2026-09-17"},{"marcados":10,"livres":6,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-09-24"},{"marcados":6,"livres":10,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-10-01"},{"marcados":3,"livres":13,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-10-08"},{"marcados":3,"livres":13,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-10-15"},{"marcados":2,"livres":14,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-10-22"},{"marcados":3,"livres":13,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-10-29"},{"marcados":4,"livres":12,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-11-05"},{"marcados":1,"livres":15,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-11-12"},{"marcados":2,"livres":14,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-11-19"},{"marcados":3,"livres":13,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-11-26"},{"marcados":1,"livres":15,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-12-03"},{"marcados":2,"livres":15,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":17,"data":"2026-12-10"},{"marcados":0,"livres":16,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-12-17"},{"marcados":0,"livres":16,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-12-24"},{"marcados":0,"livres":16,"feriado":0,"bloqueio_outros":0,"reservado":0,"total_slots":16,"data":"2026-12-31"}];
+
+const DEFAULT_RAW_APPTS = [{"data":"2026-07-23","prontuario":"46643938","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"46996500","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"46109187","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"5891890","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"46541637","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"46217352","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"45742475","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"7818917","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"45710290","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"7973100","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"46513958","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"8174823","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"46788287","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-23","prontuario":"4522389","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-07-23","prontuario":"46341319","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-07-23","prontuario":"46365037","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-07-23","prontuario":"7403819","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-07-23","prontuario":"46008256","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-07-23","prontuario":"8181729","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-07-23","prontuario":"1226232","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-07-23","prontuario":"4851036","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-30","prontuario":"45710290","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-30","prontuario":"6705339","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-30","prontuario":"8457442","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-30","prontuario":"45481546","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-30","prontuario":"8409526","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-30","prontuario":"46411336","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-30","prontuario":"46104980","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-30","prontuario":"46641619","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-30","prontuario":"3423332","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-07-30","prontuario":"3494671","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-06","prontuario":"7371644","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-06","prontuario":"8427205","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-06","prontuario":"4365011","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-06","prontuario":"45743085","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-06","prontuario":"8142200","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-06","prontuario":"4482659","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-06","prontuario":"45678919","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-06","prontuario":"5999644","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-06","prontuario":"45732690","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-06","prontuario":"7518335","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-06","prontuario":"4522389","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-06","prontuario":"7403819","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-06","prontuario":"4122503","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-06","prontuario":"45984416","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-06","prontuario":"45823564","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-06","prontuario":"46297339","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-06","prontuario":"46905220","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-13","prontuario":"45684164","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-13","prontuario":"6710305","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-13","prontuario":"46717609","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-13","prontuario":"6014252","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-13","prontuario":"45403862","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-13","prontuario":"46342135","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-13","prontuario":"46537635","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-13","prontuario":"10379592","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-13","prontuario":"46412482","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-13","prontuario":"5016936","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-13","prontuario":"45455821","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-13","prontuario":"8350191","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-13","prontuario":"4889630","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-13","prontuario":"45472727","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-20","prontuario":"2318749","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-20","prontuario":"45773603","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-20","prontuario":"45538246","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-20","prontuario":"10350999","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-20","prontuario":"45555950","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-20","prontuario":"6811301","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-20","prontuario":"7982028","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-20","prontuario":"5001821","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-20","prontuario":"5920624","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-20","prontuario":"46124186","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-20","prontuario":"46585311","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-20","prontuario":"46444907","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-20","prontuario":"46203162","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-20","prontuario":"45873056","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-20","prontuario":"46008256","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-27","prontuario":"46996500","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-27","prontuario":"7302490","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-27","prontuario":"45821758","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-27","prontuario":"46327896","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-27","prontuario":"46109187","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-27","prontuario":"46091831","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-27","prontuario":"5215256","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-27","prontuario":"10304335","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-27","prontuario":"46312534","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-08-27","prontuario":"3920857","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-27","prontuario":"46435640","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-27","prontuario":"4995809","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-27","prontuario":"8181729","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-27","prontuario":"7308588","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-08-27","prontuario":"4462206","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-03","prontuario":"3490612","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-03","prontuario":"46563524","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-03","prontuario":"45515053","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-03","prontuario":"45622719","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-03","prontuario":"45853694","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-03","prontuario":"7818917","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-03","prontuario":"46788287","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-03","prontuario":"4851036","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-03","prontuario":"46394136","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-03","prontuario":"8311540","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-03","prontuario":"1984053","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-03","prontuario":"46093308","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-03","prontuario":"7802689","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-10","prontuario":"46559605","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-10","prontuario":"10029916","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-10","prontuario":"4838595","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-10","prontuario":"7872732","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-10","prontuario":"8302150","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-10","prontuario":"8191215","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-10","prontuario":"3459559","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-10","prontuario":"46245494","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-10","prontuario":"46024840","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-10","prontuario":"46090981","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-10","prontuario":"45708468","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-17","prontuario":"46173399","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-17","prontuario":"7274251","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-17","prontuario":"6792386","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-17","prontuario":"46513958","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-17","prontuario":"46217352","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-17","prontuario":"46489902","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-17","prontuario":"5954391","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-24","prontuario":"8150419","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-24","prontuario":"46776902","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-24","prontuario":"46059135","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-24","prontuario":"6354401","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-24","prontuario":"46854006","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-24","prontuario":"7847403","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-24","prontuario":"7569700","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-24","prontuario":"7437098","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-09-24","prontuario":"8386799","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-09-24","prontuario":"46685129","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-10-01","prontuario":"46249975","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-10-01","prontuario":"45990751","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-10-01","prontuario":"46341319","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-10-01","prontuario":"46365037","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-10-01","prontuario":"4812756","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-10-01","prontuario":"6701726","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-10-08","prontuario":"6183750","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-10-08","prontuario":"45686441","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-10-08","prontuario":"7973100","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-10-15","prontuario":"46838207","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-10-15","prontuario":"46541637","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-10-15","prontuario":"46147591","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-10-22","prontuario":"4396651","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-10-22","prontuario":"46310595","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-10-29","prontuario":"5891890","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-10-29","prontuario":"45880978","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-10-29","prontuario":"46563235","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-11-05","prontuario":"46405924","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-11-05","prontuario":"46543930","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-11-05","prontuario":"46276408","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-11-05","prontuario":"46522678","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-11-12","prontuario":"45742475","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-11-19","prontuario":"8174823","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-11-19","prontuario":"60426","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-11-26","prontuario":"10168508","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-11-26","prontuario":"46312534","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-11-26","prontuario":"1226232","medico":"LIANNA GABRIELLA GONCALVES DANTAS"},{"data":"2026-12-03","prontuario":"45607108","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-12-10","prontuario":"45666252","medico":"KATHERINE QUADROS DE BRITO"},{"data":"2026-12-10","prontuario":"5954391","medico":"KATHERINE QUADROS DE BRITO"}];
+
+/* ================= CSV IMPORT (weekly agenda update) ================= */
+const REQUIRED_CSV_COLUMNS = ["Data/Hora", "Prontuário", "Profissional", "Sit"];
+
+function readFileAsText(file, encoding) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Não foi possível ler o arquivo."));
+    reader.readAsText(file, encoding);
+  });
+}
+
+function parseCSVLine(line, delimiter) {
+  const result = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = false;
+      } else cur += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === delimiter) { result.push(cur); cur = ""; }
+      else cur += ch;
+    }
+  }
+  result.push(cur);
+  return result;
+}
+
+function parseCSVText(text, delimiter = ";") {
+  const clean = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const lines = clean.split("\n").filter(l => l.length > 0);
+  if (!lines.length) return { headers: [], rows: [] };
+  const headers = parseCSVLine(lines[0], delimiter).map(h => h.trim());
+  const rows = lines.slice(1).map(line => {
+    const cells = parseCSVLine(line, delimiter);
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = (cells[idx] ?? "").trim(); });
+    return obj;
+  });
+  return { headers, rows };
+}
+
+function parseDataHoraCell(str) {
+  const m = (str || "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
+  if (!m) return null;
+  const [, d, mo, y, hh, mm] = m;
+  return { iso: `${y}-${mo}-${d}` };
+}
+
+function cleanProntuarioCell(val) {
+  if (!val) return "";
+  return val.replace(/\.0$/, "").replace(/[^0-9]/g, "");
+}
+
+function buildAgendaFromRows(rows) {
+  const dayMap = new Map();
+  const appts = [];
+  rows.forEach(r => {
+    const dh = parseDataHoraCell(r["Data/Hora"]);
+    if (!dh) return;
+    const sit = (r["Sit"] || "").trim().toUpperCase();
+    if (!dayMap.has(dh.iso)) {
+      dayMap.set(dh.iso, { data: dh.iso, marcados: 0, livres: 0, feriado: 0, bloqueio_outros: 0, reservado: 0, total_slots: 0 });
+    }
+    const d = dayMap.get(dh.iso);
+    d.total_slots += 1;
+    if (sit === "M") {
+      d.marcados += 1;
+      const prontuario = cleanProntuarioCell(r["Prontuário"]);
+      if (prontuario) {
+        appts.push({
+          data: dh.iso,
+          prontuario,
+          medico: (r["Profissional"] || "").trim(),
+        });
+      }
+    } else if (sit === "L") d.livres += 1;
+    else if (sit === "F") d.feriado += 1;
+    else if (sit === "O") d.bloqueio_outros += 1;
+    else if (sit === "R") d.reservado += 1;
+  });
+  const days = Array.from(dayMap.values()).sort((a, b) => a.data.localeCompare(b.data));
+  appts.sort((a, b) => (a.data + a.medico).localeCompare(b.data + b.medico));
+  return { days, appts };
+}
+
+async function parseAgendaCSVFile(file) {
+  const text = await readFileAsText(file, "windows-1252");
+  const { headers, rows } = parseCSVText(text, ";");
+  const missing = REQUIRED_CSV_COLUMNS.filter(c => !headers.includes(c));
+  if (missing.length) {
+    throw new Error(`O arquivo não tem as colunas esperadas (faltando: ${missing.join(", ")}). Exporte o CSV original do sistema, sem editar as colunas.`);
+  }
+  const { days, appts } = buildAgendaFromRows(rows);
+  if (!days.length) {
+    throw new Error("Não encontrei nenhuma data válida no arquivo. Confira se a coluna Data/Hora está no formato dd/mm/aaaa hh:mm.");
+  }
+  return {
+    data: { days, appts },
+    meta: {
+      fileName: file.name,
+      importedAt: new Date().toISOString(),
+      totalRows: rows.length,
+      totalMarcados: appts.length,
+      totalDias: days.length,
+    },
+  };
+}
+
+const PUBLISHED_DATA_FILENAME = "agenda-dados.json";
+
+function downloadJSON(filename, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+async function fetchPublishedAgenda() {
+  try {
+    const res = await fetch("./" + PUBLISHED_DATA_FILENAME, { cache: "no-store" });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json?.data?.days?.length) return null;
+    // compatibilidade com arquivos publicados antes de feriados/ausências existirem
+    if (!Array.isArray(json.absences)) json.absences = [];
+    if (!Array.isArray(json.holidays)) json.holidays = [];
+    return json;
+  } catch (e) {
+    return null;
+  }
+}
+
+const MONTHS_PT = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const WEEKDAYS_PT = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+
+function toTitleCase(str) {
+  const small = new Set(["de","da","do","das","dos","e"]);
+  return str.toLowerCase().split(" ").map((w,i) => small.has(w) && i!==0 ? w : (w.charAt(0).toUpperCase()+w.slice(1))).join(" ");
+}
+
+function parseISO(iso) {
+  const [y,m,d] = iso.split("-").map(Number);
+  return new Date(y, m-1, d);
+}
+
+function formatDateLong(iso) {
+  const dt = parseISO(iso);
+  return `${dt.getDate().toString().padStart(2,"0")} de ${MONTHS_PT[dt.getMonth()]} de ${dt.getFullYear()}`;
+}
+
+function formatDateShort(iso) {
+  const dt = parseISO(iso);
+  return `${dt.getDate().toString().padStart(2,"0")}/${(dt.getMonth()+1).toString().padStart(2,"0")}/${dt.getFullYear()}`;
+}
+
+function weekdayOf(iso) {
+  return WEEKDAYS_PT[parseISO(iso).getDay()];
+}
+
+function isQuintaFeira(iso) {
+  return parseISO(iso).getDay() === 4;
+}
+
+function ddmmyyyyToISO(str) {
+  // accepts dd/mm/yy or dd/mm/yyyy
+  const parts = str.trim().split("/");
+  if (parts.length !== 3) return null;
+  let [d,m,y] = parts;
+  if (y.length === 2) y = "20"+y;
+  if (!d || !m || !y) return null;
+  d = d.padStart(2,"0"); m = m.padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+const LIMIAR_SINALIZAR = 30;
+const LIMIAR_OVERFLOW = 36;
+
+function statusFor(marcados) {
+  if (marcados >= LIMIAR_OVERFLOW) return "overflow";
+  if (marcados >= LIMIAR_SINALIZAR) return "sinalizar";
+  return "normal";
+}
+
+const STATUS_META = {
+  normal:    { label: "Dentro do limite", color: "var(--ok)",   bg: "var(--ok-bg)" },
+  sinalizar: { label: "Atenção — próximo do limite", color: "var(--warn)", bg: "var(--warn-bg)" },
+  overflow:  { label: "Superlotação", color: "var(--danger)", bg: "var(--danger-bg)" },
+};
+
+const TIPO_AUSENCIA = ["Férias", "Abono", "Cobertura de Férias — Hemodiálise", "Licença"];
+
+const DEFAULT_ABSENCES = [];
+
+const TIPO_BLOQUEIO = ["Feriado", "Ponto Facultativo"];
+
+const DEFAULT_HOLIDAYS = [];
+
+/* ================= ICONS (inline, no deps) ================= */
+const Icon = {
+  Alert: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>),
+  Search: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>),
+  Calendar: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>),
+  User: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>),
+  Plus: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>),
+  Trash: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>),
+  ChevronDown: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>),
+  Droplet: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2.69s-6 7.44-6 11.94a6 6 0 0 0 12 0c0-4.5-6-11.94-6-11.94Z"/></svg>),
+  Stethoscope: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6"/><path d="M8 15a6 6 0 0 0 6-6V3a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><circle cx="20" cy="10" r="2"/><path d="M20 12v3a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4v-.5"/></svg>),
+  X: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>),
+  Upload: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>),
+  File: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>),
+  RotateCcw: (p) => (<svg viewBox="0 0 24 24" width={p.size||16} height={p.size||16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>),
+};
+
+/* ================= MAIN APP ================= */
+const DEFAULT_AGENDA_META = { fileName: null, importedAt: null, totalRows: null, isDefault: true, source: "default" };
+
+function App() {
+  const [absences, setAbsences] = useState(DEFAULT_ABSENCES);
+  const [holidays, setHolidays] = useState(DEFAULT_HOLIDAYS);
+  const [baselineAbsences, setBaselineAbsences] = useState(DEFAULT_ABSENCES);
+  const [baselineHolidays, setBaselineHolidays] = useState(DEFAULT_HOLIDAYS);
+  const [tab, setTab] = useState("calendario");
+  const [storageReady, setStorageReady] = useState(false);
+  const [agendaData, setAgendaData] = useState({ days: DEFAULT_RAW_DAYS, appts: DEFAULT_RAW_APPTS });
+  const [agendaMeta, setAgendaMeta] = useState(DEFAULT_AGENDA_META);
+
+  // Carrega dados persistidos. Prioridade, igual para agenda, ausências e feriados:
+  // 1) edição local ainda não publicada  2) arquivo publicado no repositório  3) dados de exemplo
+  useEffect(() => {
+    (async () => {
+      // 1) o que já está publicado (ou os dados de exemplo, se nunca houve publicação)
+      const published = await fetchPublishedAgenda();
+      const baseAbsences = published?.absences?.length ? published.absences : DEFAULT_ABSENCES;
+      const baseHolidays = published?.holidays?.length ? published.holidays : DEFAULT_HOLIDAYS;
+      setBaselineAbsences(baseAbsences);
+      setBaselineHolidays(baseHolidays);
+
+      let absencesFromLocal = null;
+      try {
+        const res = await window.storage?.get?.("ausencias_pendente", false);
+        if (res?.value) {
+          const parsed = JSON.parse(res.value);
+          if (Array.isArray(parsed)) absencesFromLocal = parsed;
+        }
+      } catch (e) { /* sem edição local pendente */ }
+      setAbsences(absencesFromLocal || baseAbsences);
+
+      let holidaysFromLocal = null;
+      try {
+        const resH = await window.storage?.get?.("feriados_pendente", false);
+        if (resH?.value) {
+          const parsedH = JSON.parse(resH.value);
+          if (Array.isArray(parsedH)) holidaysFromLocal = parsedH;
+        }
+      } catch (e) { /* sem edição local pendente */ }
+      setHolidays(holidaysFromLocal || baseHolidays);
+
+      let loadedFromLocal = false;
+      try {
+        const dataRes = await window.storage?.get?.("agenda_dados", false);
+        const metaRes = await window.storage?.get?.("agenda_meta", false);
+        if (dataRes?.value && metaRes?.value) {
+          const parsedData = JSON.parse(dataRes.value);
+          const parsedMeta = JSON.parse(metaRes.value);
+          if (parsedData?.days?.length) {
+            setAgendaData(parsedData);
+            setAgendaMeta({ ...parsedMeta, isDefault: false, source: "local" });
+            loadedFromLocal = true;
+          }
+        }
+      } catch (e) {
+        // no local pending update — try published file next
+      }
+
+      if (!loadedFromLocal) {
+        if (published?.data?.days?.length) {
+          setAgendaData(published.data);
+          setAgendaMeta({ ...published.meta, isDefault: false, source: "published" });
+        }
+      }
+
+      setStorageReady(true);
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    (async () => {
+      try {
+        await window.storage?.set?.("ausencias_pendente", JSON.stringify(absences), false);
+      } catch (e) { /* ignore */ }
+    })();
+  }, [absences, storageReady]);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    (async () => {
+      try {
+        await window.storage?.set?.("feriados_pendente", JSON.stringify(holidays), false);
+      } catch (e) { /* ignore */ }
+    })();
+  }, [holidays, storageReady]);
+
+  const handleAgendaLoaded = useCallback((data, meta) => {
+    setAgendaData(data);
+    setAgendaMeta({ ...meta, isDefault: false, source: "local" });
+    (async () => {
+      try {
+        await window.storage?.set?.("agenda_dados", JSON.stringify(data), false);
+        await window.storage?.set?.("agenda_meta", JSON.stringify(meta), false);
+      } catch (e) { /* ignore */ }
+    })();
+  }, []);
+
+  const handlePublish = useCallback(() => {
+    downloadJSON(PUBLISHED_DATA_FILENAME, { data: agendaData, meta: agendaMeta, absences, holidays });
+    // após baixar, essa passa a ser a "base" — só volta a avisar sobre pendências em futuras edições
+    setBaselineAbsences(absences);
+    setBaselineHolidays(holidays);
+  }, [agendaData, agendaMeta, absences, holidays]);
+
+  const handleDiscardLocal = useCallback(() => {
+    (async () => {
+      try {
+        await window.storage?.delete?.("agenda_dados", false);
+        await window.storage?.delete?.("agenda_meta", false);
+        await window.storage?.delete?.("ausencias_pendente", false);
+        await window.storage?.delete?.("feriados_pendente", false);
+      } catch (e) { /* ignore */ }
+      const published = await fetchPublishedAgenda();
+      if (published?.data?.days?.length) {
+        setAgendaData(published.data);
+        setAgendaMeta({ ...published.meta, isDefault: false, source: "published" });
+      } else {
+        setAgendaData({ days: DEFAULT_RAW_DAYS, appts: DEFAULT_RAW_APPTS });
+        setAgendaMeta(DEFAULT_AGENDA_META);
+      }
+      const baseAbsences = published?.absences?.length ? published.absences : DEFAULT_ABSENCES;
+      const baseHolidays = published?.holidays?.length ? published.holidays : DEFAULT_HOLIDAYS;
+      setAbsences(baseAbsences);
+      setHolidays(baseHolidays);
+      setBaselineAbsences(baseAbsences);
+      setBaselineHolidays(baseHolidays);
+    })();
+  }, []);
+
+  const absencesPendentes = useMemo(() => JSON.stringify(absences) !== JSON.stringify(baselineAbsences), [absences, baselineAbsences]);
+  const holidaysPendentes = useMemo(() => JSON.stringify(holidays) !== JSON.stringify(baselineHolidays), [holidays, baselineHolidays]);
+  const hasPendingChanges = agendaMeta.source === "local" || absencesPendentes || holidaysPendentes;
+
+  // map date -> list of absence entries active that date
+  const absenceByDate = useMemo(() => {
+    const map = {};
+    absences.forEach(a => {
+      a.datas.forEach(d => {
+        if (!map[d]) map[d] = [];
+        map[d].push(a);
+      });
+    });
+    return map;
+  }, [absences]);
+
+  // map date -> holiday/ponto facultativo entry (only one per date)
+  const holidayByDate = useMemo(() => {
+    const map = {};
+    holidays.forEach(h => { map[h.data] = h; });
+    return map;
+  }, [holidays]);
+
+  const days = useMemo(() => {
+    const base = agendaData.days.slice();
+    const existingDates = new Set(base.map(d => d.data));
+    // dias de bloqueio futuros que ainda não vieram no CSV importado aparecem como
+    // um "dia vazio" só para o card ficar visível e marcado em vermelho no calendário.
+    holidays.forEach(h => {
+      if (!existingDates.has(h.data)) {
+        base.push({ data: h.data, marcados: 0, livres: 0, feriado: 0, bloqueio_outros: 0, reservado: 0, total_slots: 0, semDadosImportados: true });
+      }
+    });
+    return base.sort((a,b) => a.data.localeCompare(b.data));
+  }, [agendaData, holidays]);
+
+  const totalMarcados = useMemo(() => days.reduce((s,d) => s + d.marcados, 0), [days]);
+  const diasSinalizados = useMemo(() => days.filter(d => statusFor(d.marcados) === "sinalizar").length, [days]);
+  const diasOverflow = useMemo(() => days.filter(d => statusFor(d.marcados) === "overflow").length, [days]);
+
+  return (
+    <div className="app">
+      <style>{CSS}</style>
+
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand">
+            <span className="brand-mark"><Icon.Droplet size={20}/></span>
+            <div className="brand-text">
+              <div className="brand-title">Agenda &middot; Nefrologia DRC Conservador</div>
+              <div className="brand-sub">Katherine Brito &middot; Lianna Gabriella &middot; Amanda Andrada &mdash; consultas às quintas-feiras</div>
+            </div>
+          </div>
+          <div className="topbar-stats">
+            <div className="stat">
+              <span className="stat-value">{totalMarcados}</span>
+              <span className="stat-label">consultas marcadas</span>
+            </div>
+            <div className="stat stat--warn">
+              <span className="stat-value">{diasSinalizados}</span>
+              <span className="stat-label">dias em atenção</span>
+            </div>
+            <div className="stat stat--danger">
+              <span className="stat-value">{diasOverflow}</span>
+              <span className="stat-label">dias superlotados</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="content">
+        <AgendaUploadPanel meta={agendaMeta} onLoaded={handleAgendaLoaded} onPublish={handlePublish} onDiscardLocal={handleDiscardLocal} hasPendingChanges={hasPendingChanges} />
+        <HolidayPanel holidays={holidays} setHolidays={setHolidays} />
+        <AbsencePanel absences={absences} setAbsences={setAbsences} />
+
+        <nav className="tabs" role="tablist">
+          <button role="tab" aria-selected={tab==="calendario"} className={"tab" + (tab==="calendario" ? " tab--active" : "")} onClick={() => setTab("calendario")}>
+            <Icon.Calendar size={15}/> Visão geral da agenda
+          </button>
+          <button role="tab" aria-selected={tab==="busca"} className={"tab" + (tab==="busca" ? " tab--active" : "")} onClick={() => setTab("busca")}>
+            <Icon.Search size={15}/> Buscar por prontuário
+          </button>
+          <button role="tab" aria-selected={tab==="data"} className={"tab" + (tab==="data" ? " tab--active" : "")} onClick={() => setTab("data")}>
+            <Icon.Calendar size={15}/> Buscar por data
+          </button>
+        </nav>
+
+        {tab === "calendario" && <AgendaOverview days={days} absenceByDate={absenceByDate} holidayByDate={holidayByDate} />}
+        {tab === "busca" && <PatientSearch appts={agendaData.appts} />}
+        {tab === "data" && <DateSearch days={days} absenceByDate={absenceByDate} holidayByDate={holidayByDate} />}
+      </main>
+
+      <footer className="footnote">
+        Limite de sinalização: {LIMIAR_SINALIZAR} pacientes/dia &nbsp;•&nbsp; Limite de superlotação: {LIMIAR_OVERFLOW} pacientes/dia
+      </footer>
+    </div>
+  );
+}
+
+/* ================= AGENDA UPLOAD PANEL ================= */
+function AgendaUploadPanel({ meta, onLoaded, onPublish, onDiscardLocal, hasPendingChanges }) {
+  const [open, setOpen] = useState(true);
+  const [dragOver, setDragOver] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const inputRef = useRef(null);
+
+  const processFile = async (file) => {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      setError("Envie um arquivo .csv exportado do sistema de agendamento.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    try {
+      const { data, meta: newMeta } = await parseAgendaCSVFile(file);
+      onLoaded(data, newMeta);
+    } catch (e) {
+      setError(e.message || "Não foi possível processar o arquivo.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleInputChange = (e) => {
+    const file = e.target.files?.[0];
+    processFile(file);
+    e.target.value = "";
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragOver(false);
+    const file = e.dataTransfer.files?.[0];
+    processFile(file);
+  };
+
+  const importedDate = meta.importedAt ? new Date(meta.importedAt) : null;
+  const importedLabel = importedDate
+    ? `${importedDate.toLocaleDateString("pt-BR")} às ${importedDate.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
+    : null;
+
+  const badgeLabel = hasPendingChanges ? "Atualização local — ainda não publicada"
+    : meta.source === "published" ? "Publicada — visível para todos"
+    : "Dados de exemplo";
+  const badgeClass = hasPendingChanges ? "pill--warn"
+    : meta.source === "published" ? "pill--ok"
+    : "";
+
+  return (
+    <section className="panel upload-panel">
+      <button className="panel-header" onClick={() => setOpen(o => !o)}>
+        <div className="panel-header-left">
+          <Icon.Upload size={17}/>
+          <span>Publicar agenda, feriados e ausências</span>
+          <span className={"pill " + badgeClass}>{badgeLabel}</span>
+        </div>
+        <span className={"chevron" + (open ? " chevron--open" : "")}><Icon.ChevronDown size={17}/></span>
+      </button>
+
+      {open && (
+        <div className="panel-body">
+          <div className="upload-status">
+            {meta.isDefault ? (
+              <p className="upload-status-text">
+                Exibindo os dados de exemplo carregados inicialmente. Envie o CSV mais recente do ambulatório para atualizar.
+              </p>
+            ) : (
+              <p className="upload-status-text">
+                <Icon.File size={14}/> <strong>{meta.fileName}</strong>{importedLabel ? <> — importado em {importedLabel}</> : null}
+                {typeof meta.totalMarcados === "number" && <> &nbsp;•&nbsp; {meta.totalMarcados} consultas marcadas em {meta.totalDias} dias</>}
+              </p>
+            )}
+          </div>
+
+          <label
+            className={"dropzone" + (dragOver ? " dropzone--active" : "")}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={handleDrop}
+          >
+            <input ref={inputRef} type="file" accept=".csv" onChange={handleInputChange} hidden />
+            <Icon.Upload size={22}/>
+            <div className="dropzone-text">
+              <strong>{loading ? "Processando arquivo..." : "1. Clique para escolher o CSV"}</strong>
+              <span>ou arraste o arquivo aqui — mesmo formato exportado do sistema (separado por ;)</span>
+            </div>
+          </label>
+
+          {error && <div className="form-error"><Icon.Alert size={14}/> {error}</div>}
+
+          {hasPendingChanges && (
+            <div className="publish-box">
+              <p className="publish-box-text">
+                <strong>2. Publique para todos verem.</strong> Isso inclui a agenda importada, os feriados/pontos
+                facultativos e as ausências médicas cadastradas. Baixe o arquivo abaixo e suba-o
+                no repositório do GitHub (substituindo o <code>{PUBLISHED_DATA_FILENAME}</code> existente,
+                ou criando-o se for a primeira vez). Assim que o GitHub Pages atualizar, qualquer pessoa
+                com o link passa a ver as mesmas informações — sem nomes de pacientes.
+              </p>
+              <div className="publish-box-actions">
+                <button className="btn btn--primary" onClick={onPublish}>
+                  <Icon.Upload size={13}/> Baixar {PUBLISHED_DATA_FILENAME}
+                </button>
+                <button className="btn btn--text" onClick={onDiscardLocal}>
+                  <Icon.RotateCcw size={13}/> Descartar estas atualizações locais
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!hasPendingChanges && meta.source === "published" && (
+            <p className="empty-hint" style={{ marginTop: 10 }}>
+              Estes são os dados publicados no repositório — todos que acessam este link veem a mesma agenda,
+              os mesmos feriados/pontos facultativos e as mesmas ausências.
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ================= ABSENCE PANEL ================= */
+function AbsencePanel({ absences, setAbsences }) {
+  const [open, setOpen] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [medico, setMedico] = useState("");
+  const [tipo, setTipo] = useState(TIPO_AUSENCIA[0]);
+  const [datasStr, setDatasStr] = useState("");
+  const [formError, setFormError] = useState("");
+
+  const resetForm = () => { setMedico(""); setTipo(TIPO_AUSENCIA[0]); setDatasStr(""); setFormError(""); };
+
+  const handleAdd = () => {
+    if (!medico.trim()) { setFormError("Informe o nome do médico."); return; }
+    const rawDates = datasStr.split(",").map(s => s.trim()).filter(Boolean);
+    if (!rawDates.length) { setFormError("Informe ao menos uma data (ex: 05/10/26)."); return; }
+    const isoDates = [];
+    for (const r of rawDates) {
+      const iso = ddmmyyyyToISO(r);
+      if (!iso) { setFormError(`Data inválida: "${r}". Use o formato dd/mm/aa.`); return; }
+      isoDates.push(iso);
+    }
+    const entry = { id: "a" + Date.now(), medico: medico.trim(), tipo, datas: isoDates };
+    setAbsences(prev => [...prev, entry]);
+    resetForm();
+    setShowForm(false);
+  };
+
+  const handleRemove = (id) => setAbsences(prev => prev.filter(a => a.id !== id));
+
+  return (
+    <section className="panel absence-panel">
+      <button className="panel-header" onClick={() => setOpen(o => !o)}>
+        <div className="panel-header-left">
+          <Icon.Stethoscope size={17}/>
+          <span>Ausências &amp; coberturas médicas</span>
+          <span className="pill">{absences.length}</span>
+        </div>
+        <span className={"chevron" + (open ? " chevron--open" : "")}><Icon.ChevronDown size={17}/></span>
+      </button>
+
+      {open && (
+        <div className="panel-body">
+          {absences.length === 0 && <p className="empty-hint">Nenhuma ausência registrada.</p>}
+
+          <div className="absence-list">
+            {absences.map(a => (
+              <div className="absence-card" key={a.id}>
+                <div className="absence-card-main">
+                  <div className="absence-medico">{a.medico}</div>
+                  <div className={"absence-tipo tipo--" + tipoClass(a.tipo)}>{a.tipo}</div>
+                  <div className="absence-datas">
+                    {a.datas.slice().sort().map(d => (
+                      <span className="date-chip" key={d}>{formatDateShort(d)}</span>
+                    ))}
+                  </div>
+                </div>
+                <button className="icon-btn icon-btn--danger" onClick={() => handleRemove(a.id)} title="Remover ausência">
+                  <Icon.Trash size={15}/>
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {!showForm ? (
+            <button className="btn btn--ghost" onClick={() => setShowForm(true)}>
+              <Icon.Plus size={15}/> Registrar ausência
+            </button>
+          ) : (
+            <div className="absence-form">
+              <div className="form-row">
+                <label>
+                  Médico(a)
+                  <input value={medico} onChange={e => setMedico(e.target.value)} placeholder="Ex: Katherine Brito" />
+                </label>
+                <label>
+                  Motivo
+                  <select value={tipo} onChange={e => setTipo(e.target.value)}>
+                    {TIPO_AUSENCIA.map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </label>
+              </div>
+              <label className="form-row-full">
+                Data(s) — separe por vírgula, formato dd/mm/aa
+                <input value={datasStr} onChange={e => setDatasStr(e.target.value)} placeholder="Ex: 05/10/26, 19/10/26" />
+              </label>
+              {formError && <div className="form-error"><Icon.Alert size={14}/> {formError}</div>}
+              <div className="form-actions">
+                <button className="btn btn--primary" onClick={handleAdd}>Salvar</button>
+                <button className="btn btn--text" onClick={() => { resetForm(); setShowForm(false); }}>Cancelar</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function tipoClass(tipo) {
+  if (tipo.startsWith("Férias")) return "ferias";
+  if (tipo.startsWith("Abono")) return "abono";
+  if (tipo.startsWith("Cobertura")) return "cobertura";
+  return "licenca";
+}
+
+/* ================= HOLIDAY / BLOCKED DATES PANEL ================= */
+function HolidayPanel({ holidays, setHolidays }) {
+  const [open, setOpen] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [dataStr, setDataStr] = useState("");
+  const [tipo, setTipo] = useState(TIPO_BLOQUEIO[0]);
+  const [nome, setNome] = useState("");
+  const [formError, setFormError] = useState("");
+
+  const resetForm = () => { setDataStr(""); setTipo(TIPO_BLOQUEIO[0]); setNome(""); setFormError(""); };
+
+  const handleAdd = () => {
+    const rawDates = dataStr.split(",").map(s => s.trim()).filter(Boolean);
+    if (!rawDates.length) { setFormError("Informe ao menos uma data (ex: 08/02/27)."); return; }
+    const entries = [];
+    for (const r of rawDates) {
+      const iso = ddmmyyyyToISO(r);
+      if (!iso) { setFormError(`Data inválida: "${r}". Use o formato dd/mm/aa.`); return; }
+      entries.push({ id: "h" + Date.now() + "_" + iso, data: iso, tipo, nome: nome.trim() });
+    }
+    setHolidays(prev => {
+      const withoutDuplicates = prev.filter(h => !entries.some(e => e.data === h.data));
+      return [...withoutDuplicates, ...entries];
+    });
+    resetForm();
+    setShowForm(false);
+  };
+
+  const handleRemove = (id) => setHolidays(prev => prev.filter(h => h.id !== id));
+
+  const sorted = holidays.slice().sort((a,b) => a.data.localeCompare(b.data));
+
+  return (
+    <section className="panel absence-panel">
+      <button className="panel-header" onClick={() => setOpen(o => !o)}>
+        <div className="panel-header-left">
+          <Icon.Alert size={17}/>
+          <span>Feriados &amp; pontos facultativos (agenda bloqueada)</span>
+          <span className="pill">{holidays.length}</span>
+        </div>
+        <span className={"chevron" + (open ? " chevron--open" : "")}><Icon.ChevronDown size={17}/></span>
+      </button>
+
+      {open && (
+        <div className="panel-body">
+          {holidays.length === 0 && <p className="empty-hint">Nenhuma data bloqueada cadastrada.</p>}
+
+          <div className="absence-list">
+            {sorted.map(h => (
+              <div className="absence-card holiday-card" key={h.id}>
+                <div className="absence-card-main">
+                  <span className="date-chip date-chip--holiday">{formatDateShort(h.data)}</span>
+                  <div className={"absence-tipo tipo--" + (h.tipo === "Feriado" ? "licenca" : "cobertura")}>{h.tipo}</div>
+                  {h.nome && <div className="holiday-nome">{h.nome}</div>}
+                </div>
+                <button className="icon-btn icon-btn--danger" onClick={() => handleRemove(h.id)} title="Remover data bloqueada">
+                  <Icon.Trash size={15}/>
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {!showForm ? (
+            <button className="btn btn--ghost" onClick={() => setShowForm(true)}>
+              <Icon.Plus size={15}/> Bloquear data(s)
+            </button>
+          ) : (
+            <div className="absence-form">
+              <div className="form-row">
+                <label>
+                  Motivo
+                  <select value={tipo} onChange={e => setTipo(e.target.value)}>
+                    {TIPO_BLOQUEIO.map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </label>
+                <label>
+                  Descrição (opcional)
+                  <input value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex: Carnaval" />
+                </label>
+              </div>
+              <label className="form-row-full">
+                Data(s) — separe por vírgula, formato dd/mm/aa
+                <input value={dataStr} onChange={e => setDataStr(e.target.value)} placeholder="Ex: 08/02/27, 09/02/27" />
+              </label>
+              {formError && <div className="form-error"><Icon.Alert size={14}/> {formError}</div>}
+              <div className="form-actions">
+                <button className="btn btn--primary" onClick={handleAdd}>Salvar</button>
+                <button className="btn btn--text" onClick={() => { resetForm(); setShowForm(false); }}>Cancelar</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ================= AGENDA OVERVIEW ================= */
+function AgendaOverview({ days, absenceByDate, holidayByDate }) {
+  const grouped = useMemo(() => {
+    const map = new Map();
+    days.forEach(d => {
+      const dt = parseISO(d.data);
+      const key = `${dt.getFullYear()}-${dt.getMonth()}`;
+      if (!map.has(key)) map.set(key, { label: `${MONTHS_PT[dt.getMonth()]} de ${dt.getFullYear()}`, items: [] });
+      map.get(key).items.push(d);
+    });
+    return Array.from(map.values());
+  }, [days]);
+
+  if (!days.length) {
+    return <div className="empty-state">Nenhum dado de agenda carregado.</div>;
+  }
+
+  return (
+    <section className="overview">
+      {grouped.map(month => (
+        <div className="month-group" key={month.label}>
+          <h3 className="month-title">{month.label}</h3>
+          <div className="day-list">
+            {month.items.map(d => {
+              const status = statusFor(d.marcados);
+              const meta = STATUS_META[status];
+              const abs = absenceByDate[d.data];
+              const holiday = holidayByDate ? holidayByDate[d.data] : null;
+              const foraQuinta = !holiday && d.marcados > 0 && !isQuintaFeira(d.data);
+              const pct = Math.min(100, Math.round((d.marcados / LIMIAR_OVERFLOW) * 100));
+              return (
+                <div className={"day-card day-card--" + status + (holiday || foraQuinta ? " day-card--blocked" : "")} key={d.data}>
+                  <div className="day-card-date">
+                    <div className="day-num">{parseISO(d.data).getDate().toString().padStart(2,"0")}</div>
+                    <div className="day-wd">{weekdayOf(d.data).replace("-feira","")}</div>
+                  </div>
+
+                  <div className="day-card-body">
+                    <div className="day-card-toprow">
+                      <span className="day-count" style={{ color: (holiday || foraQuinta) && d.marcados > 0 ? "var(--danger)" : meta.color }}>
+                        {d.marcados} <span className="day-count-sub">/ {LIMIAR_OVERFLOW}</span>
+                      </span>
+                      {holiday && d.marcados === 0 && (
+                        <span className="badge badge--blocked">
+                          <Icon.Alert size={12}/> Agenda bloqueada — {holiday.tipo}{holiday.nome ? ` (${holiday.nome})` : ""}
+                        </span>
+                      )}
+                      {holiday && d.marcados > 0 && (
+                        <span className="badge badge--danger-solid">
+                          <Icon.Alert size={12}/> {d.marcados} paciente{d.marcados>1?"s":""} agendado{d.marcados>1?"s":""} em data bloqueada
+                        </span>
+                      )}
+                      {foraQuinta && (
+                        <span className="badge badge--danger-solid">
+                          <Icon.Alert size={12}/> {d.marcados} paciente{d.marcados>1?"s":""} agendado{d.marcados>1?"s":""} fora da quinta-feira
+                        </span>
+                      )}
+                      {!holiday && !foraQuinta && status !== "normal" && (
+                        <span className="badge" style={{ color: meta.color, background: meta.bg }}>
+                          <Icon.Alert size={12}/> {meta.label}
+                        </span>
+                      )}
+                    </div>
+                    {(!(holiday || foraQuinta) || d.marcados > 0) && (
+                      <div className="bar-track">
+                        <div className="bar-fill" style={{ width: pct + "%", background: (holiday || foraQuinta) ? "var(--danger)" : meta.color }} />
+                        <div className="bar-threshold" style={{ left: (LIMIAR_SINALIZAR/LIMIAR_OVERFLOW*100) + "%" }} />
+                      </div>
+                    )}
+                    <div className="day-meta">
+                      {d.livres > 0 && <span className="meta-chip">{d.livres} vaga{d.livres>1?"s":""} livre{d.livres>1?"s":""}</span>}
+                      {d.reservado > 0 && <span className="meta-chip">{d.reservado} reservada{d.reservado>1?"s":""}</span>}
+                      {d.feriado > 0 && <span className="meta-chip">{d.feriado} bloqueio(feriado)</span>}
+                      {d.bloqueio_outros > 0 && <span className="meta-chip">{d.bloqueio_outros} bloqueio(outros)</span>}
+                      {holiday && d.semDadosImportados && <span className="meta-chip">agenda ainda não importada</span>}
+                    </div>
+
+                    {abs && abs.length > 0 && (
+                      <div className="absence-flags">
+                        {abs.map((a,i) => (
+                          <div className={"absence-flag flag--" + tipoClass(a.tipo)} key={i}>
+                            <Icon.Stethoscope size={12}/> {a.medico} — {a.tipo}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/* ================= PATIENT SEARCH ================= */
+function PatientSearch({ appts }) {
+  const [query, setQuery] = useState("");
+
+  const results = useMemo(() => {
+    const q = query.trim();
+    if (!q) return null;
+    return appts.filter(a => a.prontuario.includes(q))
+      .sort((a,b) => a.data.localeCompare(b.data));
+  }, [query, appts]);
+
+  const grouped = useMemo(() => {
+    if (!results) return [];
+    const map = new Map();
+    results.forEach(r => {
+      if (!map.has(r.prontuario)) map.set(r.prontuario, { prontuario: r.prontuario, items: [] });
+      map.get(r.prontuario).items.push(r);
+    });
+    return Array.from(map.values());
+  }, [results]);
+
+  return (
+    <section className="search-section">
+      <div className="search-box">
+        <Icon.Search size={18}/>
+        <input
+          autoFocus
+          value={query}
+          onChange={e => setQuery(e.target.value.replace(/[^0-9]/g, ""))}
+          placeholder="Digite o número do prontuário..."
+          inputMode="numeric"
+        />
+        {query && (
+          <button className="icon-btn" onClick={() => setQuery("")} title="Limpar">
+            <Icon.X size={15}/>
+          </button>
+        )}
+      </div>
+
+      {!query && (
+        <div className="empty-state">
+          <Icon.User size={28}/>
+          <p>Digite um número de prontuário para ver as consultas agendadas.</p>
+        </div>
+      )}
+
+      {query && grouped.length === 0 && (
+        <div className="empty-state">
+          <Icon.Alert size={28}/>
+          <p>Nenhuma consulta marcada encontrada para o prontuário "{query}".</p>
+        </div>
+      )}
+
+      {grouped.map(g => (
+        <div className="patient-card" key={g.prontuario}>
+          <div className="patient-card-header">
+            <div>
+              <div className="patient-name mono">Prontuário nº {g.prontuario}</div>
+            </div>
+            <span className="pill pill--count">{g.items.length} consulta{g.items.length>1?"s":""}</span>
+          </div>
+          <table className="appt-table">
+            <thead>
+              <tr><th>Data</th><th>Dia da semana</th><th>Médico(a)</th></tr>
+            </thead>
+            <tbody>
+              {g.items.map((it,i) => (
+                <tr key={i}>
+                  <td>{formatDateShort(it.data)}</td>
+                  <td className="capitalize">{weekdayOf(it.data)}</td>
+                  <td>{toTitleCase(it.medico)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/* ================= DATE SEARCH ================= */
+function DateSearch({ days, absenceByDate, holidayByDate }) {
+  const [selectedDate, setSelectedDate] = useState("");
+
+  const minDate = days.length ? days[0].data : undefined;
+  const maxDate = days.length ? days[days.length - 1].data : undefined;
+
+  const dayInfo = useMemo(() => {
+    if (!selectedDate) return null;
+    return days.find(d => d.data === selectedDate) || null;
+  }, [selectedDate, days]);
+
+  const status = dayInfo ? statusFor(dayInfo.marcados) : null;
+  const meta = status ? STATUS_META[status] : null;
+  const abs = selectedDate ? absenceByDate[selectedDate] : null;
+  const holiday = selectedDate && holidayByDate ? holidayByDate[selectedDate] : null;
+  const foraQuinta = selectedDate && !holiday && dayInfo && dayInfo.marcados > 0 && !isQuintaFeira(selectedDate);
+  const pct = dayInfo ? Math.min(100, Math.round((dayInfo.marcados / LIMIAR_OVERFLOW) * 100)) : 0;
+
+  return (
+    <section className="search-section">
+      <div className="search-box search-box--date">
+        <Icon.Calendar size={18}/>
+        <input
+          type="date"
+          value={selectedDate}
+          min={minDate}
+          max={maxDate}
+          onChange={e => setSelectedDate(e.target.value)}
+        />
+        {selectedDate && (
+          <button className="icon-btn" onClick={() => setSelectedDate("")} title="Limpar">
+            <Icon.X size={15}/>
+          </button>
+        )}
+      </div>
+
+      {!selectedDate && (
+        <div className="empty-state">
+          <Icon.Calendar size={28}/>
+          <p>Escolha uma data para ver a ocupação da agenda naquele dia.</p>
+        </div>
+      )}
+
+      {selectedDate && !dayInfo && (
+        <div className="empty-state">
+          <Icon.Alert size={28}/>
+          <p>Nenhum dado de agenda encontrado para esta data.</p>
+        </div>
+      )}
+
+      {selectedDate && dayInfo && (
+        <div className={"patient-card" + ((holiday || foraQuinta) ? " patient-card--blocked" : "")}>
+          <div className="patient-card-header">
+            <div>
+              <div className="patient-name capitalize">{weekdayOf(selectedDate)}</div>
+              <div className="patient-pront">{formatDateLong(selectedDate)}</div>
+            </div>
+            <span className="day-count" style={{ color: (holiday || foraQuinta) && dayInfo.marcados > 0 ? "var(--danger)" : meta.color }}>
+              {dayInfo.marcados} <span className="day-count-sub">/ {LIMIAR_OVERFLOW}</span>
+            </span>
+          </div>
+
+          {holiday && dayInfo.marcados === 0 && (
+            <div className="badge badge--blocked" style={{ marginBottom: 8, width: "fit-content" }}>
+              <Icon.Alert size={12}/> Agenda bloqueada — {holiday.tipo}{holiday.nome ? ` (${holiday.nome})` : ""}
+            </div>
+          )}
+          {!holiday && !foraQuinta && status !== "normal" && (
+            <div className="badge" style={{ color: meta.color, background: meta.bg, marginBottom: 12, width: "fit-content" }}>
+              <Icon.Alert size={12}/> {meta.label}
+            </div>
+          )}
+          {holiday && dayInfo.marcados > 0 && (
+            <div className="badge badge--danger-solid" style={{ marginBottom: 12, width: "fit-content" }}>
+              <Icon.Alert size={12}/> {dayInfo.marcados} paciente{dayInfo.marcados>1?"s":""} agendado{dayInfo.marcados>1?"s":""} em data bloqueada
+            </div>
+          )}
+          {foraQuinta && (
+            <div className="badge badge--danger-solid" style={{ marginBottom: 12, width: "fit-content" }}>
+              <Icon.Alert size={12}/> {dayInfo.marcados} paciente{dayInfo.marcados>1?"s":""} agendado{dayInfo.marcados>1?"s":""} fora da quinta-feira
+            </div>
+          )}
+
+          {(!(holiday || foraQuinta) || dayInfo.marcados > 0) && (
+            <div className="bar-track" style={{ marginBottom: 12 }}>
+              <div className="bar-fill" style={{ width: pct + "%", background: (holiday || foraQuinta) ? "var(--danger)" : meta.color }} />
+              <div className="bar-threshold" style={{ left: (LIMIAR_SINALIZAR/LIMIAR_OVERFLOW*100) + "%" }} />
+            </div>
+          )}
+
+          <div className="day-meta" style={{ marginBottom: 12 }}>
+            {dayInfo.livres > 0 && <span className="meta-chip">{dayInfo.livres} vaga{dayInfo.livres>1?"s":""} livre{dayInfo.livres>1?"s":""}</span>}
+            {dayInfo.reservado > 0 && <span className="meta-chip">{dayInfo.reservado} reservada{dayInfo.reservado>1?"s":""}</span>}
+            {dayInfo.feriado > 0 && <span className="meta-chip">{dayInfo.feriado} bloqueio(feriado)</span>}
+            {dayInfo.bloqueio_outros > 0 && <span className="meta-chip">{dayInfo.bloqueio_outros} bloqueio(outros)</span>}
+            {holiday && dayInfo.semDadosImportados && <span className="meta-chip">agenda ainda não importada</span>}
+          </div>
+
+          {abs && abs.length > 0 && (
+            <div className="absence-flags">
+              {abs.map((a, i) => (
+                <div className={"absence-flag flag--" + tipoClass(a.tipo)} key={i}>
+                  <Icon.Stethoscope size={12}/> {a.medico} — {a.tipo}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ================= STYLES ================= */
+const CSS = `
+:root {
+  --bg: #F4F7F6;
+  --surface: #FFFFFF;
+  --ink: #14302C;
+  --ink-soft: #4B655F;
+  --muted: #7B928C;
+  --border: #DCE7E3;
+  --primary: #0E6E66;
+  --primary-dark: #0A4F49;
+  --primary-tint: #E4F2EF;
+  --ok: #2E7D5B;
+  --ok-bg: #E7F4EC;
+  --warn: #B5790A;
+  --warn-bg: #FDF1DC;
+  --danger: #B23A2E;
+  --danger-bg: #FBE7E4;
+}
+* { box-sizing: border-box; }
+.app {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100%;
+  width: 100%;
+}
+.capitalize { text-transform: capitalize; }
+.mono { font-family: 'IBM Plex Mono', monospace; }
+
+/* Topbar */
+.topbar { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; }
+.topbar-inner { max-width: 980px; margin: 0 auto; padding: 22px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.brand-title { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+.brand-sub { font-size: 12.5px; opacity: 0.82; margin-top: 2px; }
+.topbar-stats { display: flex; gap: 22px; }
+.stat { display: flex; flex-direction: column; align-items: flex-end; }
+.stat-value { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 22px; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 11px; opacity: 0.82; margin-top: 4px; white-space: nowrap; }
+.stat--warn .stat-value { color: #FFD98A; }
+.stat--danger .stat-value { color: #FFB4A8; }
+
+/* Content */
+.content { max-width: 980px; margin: 0 auto; padding: 22px 20px 40px; }
+.footnote { max-width: 980px; margin: 0 auto; padding: 4px 20px 40px; font-size: 12px; color: var(--muted); }
+
+/* Panel */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 20px; overflow: hidden; }
+.panel-header { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; background: transparent; border: none; cursor: pointer; font: inherit; color: var(--ink); }
+.panel-header-left { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14.5px; color: var(--primary-dark); }
+.pill { background: var(--primary-tint); color: var(--primary-dark); font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.chevron { color: var(--muted); transition: transform 0.2s ease; display: flex; }
+.chevron--open { transform: rotate(180deg); }
+.panel-body { padding: 0 18px 18px; border-top: 1px solid var(--border); padding-top: 14px; }
+.empty-hint { color: var(--muted); font-size: 13.5px; margin: 6px 0 12px; }
+
+.pill--ok { background: var(--ok-bg); color: var(--ok); }
+.pill--warn { background: var(--warn-bg); color: var(--warn); }
+.publish-box { margin-top: 14px; background: var(--primary-tint); border: 1px solid #C7E4DD; border-radius: 10px; padding: 14px 16px; }
+.publish-box-text { font-size: 13px; color: var(--primary-dark); margin: 0 0 12px; line-height: 1.5; }
+.publish-box-text code { background: rgba(255,255,255,0.6); padding: 1px 6px; border-radius: 5px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+.publish-box-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.upload-status { margin-bottom: 12px; }
+.upload-status-text { font-size: 13px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0; }
+.dropzone { display: flex; align-items: center; gap: 14px; border: 1.5px dashed var(--border); border-radius: 12px; padding: 16px 18px; cursor: pointer; color: var(--muted); background: #FAFCFB; transition: border-color 0.15s ease, background 0.15s ease; }
+.dropzone:hover { border-color: var(--primary); background: var(--primary-tint); }
+.dropzone--active { border-color: var(--primary); background: var(--primary-tint); color: var(--primary-dark); }
+.dropzone-text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.dropzone-text strong { color: var(--ink); font-size: 14px; }
+.absence-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.absence-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; background: #FAFCFB; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.absence-card-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.absence-medico { font-weight: 600; font-size: 13.5px; min-width: 110px; }
+.absence-tipo { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+.tipo--ferias { background: #E4F2EF; color: var(--primary-dark); }
+.tipo--abono { background: var(--warn-bg); color: var(--warn); }
+.tipo--cobertura { background: #E7ECFB; color: #3D4FA0; }
+.tipo--licenca { background: var(--danger-bg); color: var(--danger); }
+.absence-datas { display: flex; gap: 6px; flex-wrap: wrap; }
+.date-chip { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #EEF3F1; color: var(--ink-soft); padding: 2px 7px; border-radius: 6px; }
+
+.icon-btn { border: none; background: transparent; color: var(--muted); cursor: pointer; padding: 6px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.icon-btn:hover { background: #EEF3F1; color: var(--ink); }
+.icon-btn--danger:hover { background: var(--danger-bg); color: var(--danger); }
+
+.btn { border: none; cursor: pointer; font: inherit; font-weight: 600; border-radius: 9px; padding: 9px 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.btn--ghost { background: var(--primary-tint); color: var(--primary-dark); }
+.btn--ghost:hover { background: #D6ECE6; }
+.btn--primary { background: var(--primary); color: #fff; }
+.btn--primary:hover { background: var(--primary-dark); }
+.btn--text { background: transparent; color: var(--muted); }
+.btn--text:hover { color: var(--ink); }
+
+.absence-form { background: #FAFCFB; border: 1px dashed var(--border); border-radius: 10px; padding: 14px; margin-top: 4px; }
+.form-row { display: flex; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.form-row label, .form-row-full { display: flex; flex-direction: column; font-size: 12px; color: var(--ink-soft); font-weight: 600; gap: 5px; flex: 1; min-width: 180px; }
+.form-row-full { margin-bottom: 10px; }
+.absence-form input, .absence-form select {
+  font: inherit; font-size: 13.5px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--ink);
+}
+.absence-form input:focus, .absence-form select:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.form-error { display: flex; align-items: center; gap: 6px; color: var(--danger); font-size: 12.5px; margin-bottom: 10px; }
+.form-actions { display: flex; gap: 8px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+.tab { display: flex; align-items: center; gap: 7px; background: transparent; border: none; font: inherit; font-weight: 600; font-size: 13.5px; color: var(--muted); padding: 10px 14px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab:hover { color: var(--ink); }
+.tab--active { color: var(--primary-dark); border-bottom-color: var(--primary); }
+
+/* Overview */
+.month-group { margin-bottom: 26px; }
+.month-title { font-family: 'Space Grotesk', 'Inter', sans-serif; text-transform: capitalize; font-size: 15px; font-weight: 700; color: var(--primary-dark); margin: 0 0 10px 2px; }
+.day-list { display: flex; flex-direction: column; gap: 10px; }
+.day-card { display: flex; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.day-card--sinalizar { border-left-color: var(--warn); }
+.day-card--overflow { border-left-color: var(--danger); background: #FFFBFA; }
+.day-card--blocked {
+  border-left-color: var(--danger);
+  background: rgba(178, 58, 46, 0.10);
+  border: 1px solid rgba(178, 58, 46, 0.30);
+  border-left-width: 4px;
+}
+.badge--blocked {
+  color: var(--danger);
+  background: rgba(178, 58, 46, 0.16);
+  border: 1px solid rgba(178, 58, 46, 0.35);
+}
+.badge--danger-solid {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+  color: #fff; background: var(--danger);
+}
+.patient-card--blocked {
+  background: rgba(178, 58, 46, 0.10);
+  border: 1px solid rgba(178, 58, 46, 0.30);
+}
+.date-chip--holiday { background: rgba(178, 58, 46, 0.14); color: var(--danger); font-weight: 700; }
+.holiday-nome { font-size: 12.5px; color: var(--ink-soft); }
+.day-card-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; flex-shrink: 0; border-right: 1px solid var(--border); padding-right: 12px; }
+.day-num { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 21px; font-weight: 700; line-height: 1; }
+.day-wd { font-size: 10.5px; text-transform: capitalize; color: var(--muted); margin-top: 3px; }
+.day-card-body { flex: 1; min-width: 0; }
+.day-card-toprow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.day-count { font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 17px; }
+.day-count-sub { font-size: 12px; font-weight: 500; color: var(--muted); }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
+.bar-track { position: relative; height: 6px; background: #EEF3F1; border-radius: 4px; overflow: visible; margin-bottom: 8px; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+.bar-threshold { position: absolute; top: -2px; width: 2px; height: 10px; background: var(--ink); opacity: 0.25; }
+.day-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.meta-chip { font-size: 11px; color: var(--ink-soft); background: #F1F5F3; padding: 2px 8px; border-radius: 20px; }
+.absence-flags { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.absence-flag { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 8px; width: fit-content; }
+.flag--ferias { background: #E4F2EF; color: var(--primary-dark); }
+.flag--abono { background: var(--warn-bg); color: var(--warn); }
+.flag--cobertura { background: #E7ECFB; color: #3D4FA0; }
+.flag--licenca { background: var(--danger-bg); color: var(--danger); }
+
+/* Search */
+.search-section { display: flex; flex-direction: column; gap: 16px; }
+.search-box { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; color: var(--muted); }
+.search-box input { flex: 1; border: none; outline: none; font: inherit; font-size: 15px; color: var(--ink); background: transparent; }
+.search-box--date input[type="date"] { color-scheme: light; cursor: pointer; }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--muted); padding: 50px 20px; font-size: 14px; }
+.patient-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.patient-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+.patient-name { font-weight: 700; font-size: 15px; }
+.patient-pront { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.pill--count { background: var(--primary-tint); color: var(--primary-dark); }
+.appt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.appt-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.appt-table td { padding: 8px; border-bottom: 1px solid #F0F4F2; }
+.appt-table tr:last-child td { border-bottom: none; }
+
+@media (max-width: 640px) {
+  .topbar-stats { gap: 14px; width: 100%; justify-content: space-between; }
+  .stat { align-items: flex-start; }
+  .day-card { flex-direction: column; }
+  .day-card-date { flex-direction: row; width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 8px; gap: 8px; justify-content: flex-start; }
+}
+`;
+
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+
+</script>
+</body>
+</html>
