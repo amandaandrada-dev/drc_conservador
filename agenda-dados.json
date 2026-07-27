@@ -2,15 +2,6 @@
   "data": {
     "days": [
       {
-        "data": "2026-07-23",
-        "marcados": 21,
-        "livres": 1,
-        "feriado": 0,
-        "bloqueio_outros": 0,
-        "reservado": 0,
-        "total_slots": 22
-      },
-      {
         "data": "2026-07-30",
         "marcados": 10,
         "livres": 0,
@@ -220,116 +211,6 @@
     ],
     "appts": [
       {
-        "data": "2026-07-23",
-        "prontuario": "46643938",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "46996500",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "46109187",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "5891890",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "46541637",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "46217352",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "45742475",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "7818917",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "45710290",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "7973100",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "46513958",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "8174823",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "46788287",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "4851036",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "4522389",
-        "medico": "LIANNA GABRIELLA GONCALVES DANTAS"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "46341319",
-        "medico": "LIANNA GABRIELLA GONCALVES DANTAS"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "46365037",
-        "medico": "LIANNA GABRIELLA GONCALVES DANTAS"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "7403819",
-        "medico": "LIANNA GABRIELLA GONCALVES DANTAS"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "46008256",
-        "medico": "LIANNA GABRIELLA GONCALVES DANTAS"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "8181729",
-        "medico": "LIANNA GABRIELLA GONCALVES DANTAS"
-      },
-      {
-        "data": "2026-07-23",
-        "prontuario": "1226232",
-        "medico": "LIANNA GABRIELLA GONCALVES DANTAS"
-      },
-      {
-        "data": "2026-07-30",
-        "prontuario": "45710290",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
         "data": "2026-07-30",
         "prontuario": "6705339",
         "medico": "KATHERINE QUADROS DE BRITO"
@@ -367,6 +248,11 @@
       {
         "data": "2026-07-30",
         "prontuario": "3423332",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-07-30",
+        "prontuario": "45710290",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
       {
@@ -536,11 +422,6 @@
       },
       {
         "data": "2026-08-20",
-        "prontuario": "45538246",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-08-20",
         "prontuario": "10350999",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
@@ -581,6 +462,11 @@
       },
       {
         "data": "2026-08-20",
+        "prontuario": "45538246",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-08-20",
         "prontuario": "2318749",
         "medico": "LIANNA GABRIELLA GONCALVES DANTAS"
       },
@@ -603,11 +489,6 @@
         "data": "2026-08-20",
         "prontuario": "46008256",
         "medico": "LIANNA GABRIELLA GONCALVES DANTAS"
-      },
-      {
-        "data": "2026-08-27",
-        "prontuario": "46996500",
-        "medico": "KATHERINE QUADROS DE BRITO"
       },
       {
         "data": "2026-08-27",
@@ -647,6 +528,11 @@
       {
         "data": "2026-08-27",
         "prontuario": "46312534",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-08-27",
+        "prontuario": "46996500",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
       {
@@ -1037,11 +923,11 @@
     ]
   },
   "meta": {
-    "fileName": "AGDA_8785609494795009928.csv",
-    "importedAt": "2026-07-27T13:36:14.507Z",
-    "totalRows": 402,
-    "totalMarcados": 163,
-    "totalDias": 24,
+    "fileName": "AGDA_1122715678827477996.csv",
+    "importedAt": "2026-07-27T15:07:06.654Z",
+    "totalRows": 380,
+    "totalMarcados": 142,
+    "totalDias": 23,
     "isDefault": false,
     "source": "local"
   },
