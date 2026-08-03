@@ -932,6 +932,55 @@
     "isDefault": false,
     "source": "local"
   },
-  "absences": [],
-  "holidays": []
+  "absences": [
+    {
+      "id": "a1785762729873",
+      "medico": "Katherine Brito",
+      "tipo": "Abono",
+      "datas": [
+        "2026-09-17"
+      ]
+    },
+    {
+      "id": "a1785763097970",
+      "medico": "Amanda Andrada",
+      "tipo": "Abono",
+      "datas": [
+        "2026-09-17"
+      ]
+    },
+    {
+      "id": "a1785763198978",
+      "medico": "Lianna Gabriella",
+      "tipo": "Férias",
+      "datas": [
+        "2026-12-03"
+      ]
+    },
+    {
+      "id": "a1785763406610",
+      "medico": "Amanda Andrada",
+      "tipo": "Férias",
+      "datas": [
+        "2026-08-13",
+        "2026-08-20",
+        "2026-10-15",
+        "2026-10-22"
+      ]
+    }
+  ],
+  "holidays": [
+    {
+      "id": "h1785763249234_2026-12-24",
+      "data": "2026-12-24",
+      "tipo": "Ponto Facultativo",
+      "nome": "Natal"
+    },
+    {
+      "id": "h1785763292034_2026-12-31",
+      "data": "2026-12-31",
+      "tipo": "Ponto Facultativo",
+      "nome": "Ano Novo"
+    }
+  ]
 }
