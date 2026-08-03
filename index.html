@@ -228,11 +228,11 @@ function ddmmyyyyToISO(str) {
   return `${y}-${m}-${d}`;
 }
 
-const LIMIAR_SINALIZAR = 30;
-const LIMIAR_OVERFLOW = 36;
+const LIMIAR_SINALIZAR = 13;
+const LIMIAR_OVERFLOW = 16;
 
 function statusFor(marcados) {
-  if (marcados >= LIMIAR_OVERFLOW) return "overflow";
+  if (marcados > LIMIAR_OVERFLOW) return "overflow";
   if (marcados >= LIMIAR_SINALIZAR) return "sinalizar";
   return "normal";
 }
