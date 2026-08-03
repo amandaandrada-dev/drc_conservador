@@ -2,18 +2,9 @@
   "data": {
     "days": [
       {
-        "data": "2026-07-30",
-        "marcados": 10,
-        "livres": 0,
-        "feriado": 0,
-        "bloqueio_outros": 0,
-        "reservado": 0,
-        "total_slots": 18
-      },
-      {
         "data": "2026-08-06",
-        "marcados": 17,
-        "livres": 1,
+        "marcados": 18,
+        "livres": 0,
         "feriado": 0,
         "bloqueio_outros": 0,
         "reservado": 0,
@@ -30,12 +21,12 @@
       },
       {
         "data": "2026-08-20",
-        "marcados": 15,
+        "marcados": 16,
         "livres": 4,
         "feriado": 0,
         "bloqueio_outros": 0,
         "reservado": 0,
-        "total_slots": 19
+        "total_slots": 20
       },
       {
         "data": "2026-08-27",
@@ -48,8 +39,8 @@
       },
       {
         "data": "2026-09-03",
-        "marcados": 13,
-        "livres": 4,
+        "marcados": 14,
+        "livres": 3,
         "feriado": 0,
         "bloqueio_outros": 0,
         "reservado": 0,
@@ -57,8 +48,8 @@
       },
       {
         "data": "2026-09-10",
-        "marcados": 11,
-        "livres": 5,
+        "marcados": 13,
+        "livres": 3,
         "feriado": 0,
         "bloqueio_outros": 0,
         "reservado": 0,
@@ -66,8 +57,8 @@
       },
       {
         "data": "2026-09-17",
-        "marcados": 7,
-        "livres": 10,
+        "marcados": 8,
+        "livres": 9,
         "feriado": 0,
         "bloqueio_outros": 0,
         "reservado": 0,
@@ -84,8 +75,8 @@
       },
       {
         "data": "2026-10-01",
-        "marcados": 6,
-        "livres": 10,
+        "marcados": 8,
+        "livres": 8,
         "feriado": 0,
         "bloqueio_outros": 0,
         "reservado": 0,
@@ -93,8 +84,8 @@
       },
       {
         "data": "2026-10-08",
-        "marcados": 3,
-        "livres": 13,
+        "marcados": 6,
+        "livres": 10,
         "feriado": 0,
         "bloqueio_outros": 0,
         "reservado": 0,
@@ -129,8 +120,8 @@
       },
       {
         "data": "2026-11-05",
-        "marcados": 4,
-        "livres": 12,
+        "marcados": 5,
+        "livres": 11,
         "feriado": 0,
         "bloqueio_outros": 0,
         "reservado": 0,
@@ -211,56 +202,6 @@
     ],
     "appts": [
       {
-        "data": "2026-07-30",
-        "prontuario": "6705339",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-30",
-        "prontuario": "8457442",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-30",
-        "prontuario": "45481546",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-30",
-        "prontuario": "8409526",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-30",
-        "prontuario": "46411336",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-30",
-        "prontuario": "46104980",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-30",
-        "prontuario": "46641619",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-30",
-        "prontuario": "3423332",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-30",
-        "prontuario": "45710290",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
-        "data": "2026-07-30",
-        "prontuario": "3494671",
-        "medico": "KATHERINE QUADROS DE BRITO"
-      },
-      {
         "data": "2026-08-06",
         "prontuario": "7371644",
         "medico": "KATHERINE QUADROS DE BRITO"
@@ -328,6 +269,11 @@
       {
         "data": "2026-08-06",
         "prontuario": "45984416",
+        "medico": "LIANNA GABRIELLA GONCALVES DANTAS"
+      },
+      {
+        "data": "2026-08-06",
+        "prontuario": "46643938",
         "medico": "LIANNA GABRIELLA GONCALVES DANTAS"
       },
       {
@@ -462,6 +408,11 @@
       },
       {
         "data": "2026-08-20",
+        "prontuario": "46641619",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-08-20",
         "prontuario": "45538246",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
@@ -572,6 +523,11 @@
       },
       {
         "data": "2026-09-03",
+        "prontuario": "6705339",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-09-03",
         "prontuario": "46563524",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
@@ -637,6 +593,11 @@
       },
       {
         "data": "2026-09-10",
+        "prontuario": "45710290",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-09-10",
         "prontuario": "10029916",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
@@ -653,6 +614,11 @@
       {
         "data": "2026-09-10",
         "prontuario": "8302150",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-09-10",
+        "prontuario": "8457442",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
       {
@@ -703,6 +669,11 @@
       {
         "data": "2026-09-17",
         "prontuario": "46513958",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-09-17",
+        "prontuario": "8409526",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
       {
@@ -777,7 +748,17 @@
       },
       {
         "data": "2026-10-01",
+        "prontuario": "45481546",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-10-01",
         "prontuario": "45990751",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-10-01",
+        "prontuario": "46411336",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
       {
@@ -802,12 +783,27 @@
       },
       {
         "data": "2026-10-08",
+        "prontuario": "3494671",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-10-08",
         "prontuario": "6183750",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
       {
         "data": "2026-10-08",
         "prontuario": "45686441",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-10-08",
+        "prontuario": "46641619",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-10-08",
+        "prontuario": "3423332",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
       {
@@ -858,6 +854,11 @@
       {
         "data": "2026-11-05",
         "prontuario": "46405924",
+        "medico": "KATHERINE QUADROS DE BRITO"
+      },
+      {
+        "data": "2026-11-05",
+        "prontuario": "4134763",
         "medico": "KATHERINE QUADROS DE BRITO"
       },
       {
@@ -923,11 +924,11 @@
     ]
   },
   "meta": {
-    "fileName": "AGDA_1122715678827477996.csv",
-    "importedAt": "2026-07-27T15:07:06.654Z",
-    "totalRows": 380,
-    "totalMarcados": 142,
-    "totalDias": 23,
+    "fileName": "AGDA_8560117317682260966.csv",
+    "importedAt": "2026-08-03T13:06:59.932Z",
+    "totalRows": 363,
+    "totalMarcados": 144,
+    "totalDias": 22,
     "isDefault": false,
     "source": "local"
   },
